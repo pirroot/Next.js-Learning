@@ -1,11 +1,14 @@
 import NewsFilters from "@/components/News/NewsFilters";
+import { getLocale, RouteParams } from "@/lib/i18n";
 import Link from "next/link";
 import { Suspense } from "react";
 
-export default function NewsPage() {
+export default async function NewsPage({ params }: RouteParams) {
+  const lang = await getLocale(params);
+
   return (
-    <main dir="rtl">
-      <h1>آخرین اخبار</h1>
+    <main dir={lang === "fa" ? "rtl" : "ltr"}>
+      <h1>{lang === "fa" ? "آخرین اخبار" : "Latest News"}</h1>
       <Link href="/news/news-1">مشاهده خبر شماره یک</Link>
       <Suspense fallback="در حال بارگذاری...">
         <NewsFilters />
