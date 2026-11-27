@@ -1,59 +1,65 @@
-import User from "lucide";
+"use client";
 
-const li_class = "text-white font-bold text-2xl hover:text-gray-300";
+import { UserIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const li_class = "font-bold text-xl hover:text-gray-300";
 export default function Header() {
+  const pathname = usePathname();
+
   return (
     <nav className="flex justify-between items-center p-5 ">
       <ul className="flex items-center gap-5">
         <li>
-          <a href={"/news"} className={li_class}>
+          <Link
+            href={"/news"}
+            className={`${pathname === "/news" ? "text-gray-300" : "text-gray-500"} li_class`}
+          >
             News
-          </a>
+          </Link>
         </li>
         <li>
-          <a href={"/video"} className={li_class}>
+          <Link
+            href={"/video"}
+            className={`${pathname === "/video" ? "text-gray-300" : "text-gray-500"} li_class`}
+          >
             Video
-          </a>
+          </Link>
         </li>
         <li>
-          <a href={"/Magazine"} className={li_class}>
+          <Link
+            href={"/magazine"}
+            className={`${pathname === "/magazine" ? "text-gray-300" : "text-gray-500"} li_class`}
+          >
             Magazine
-          </a>
+          </Link>
         </li>
         <li>
-          <a href={"/contact"} className={li_class}>
+          <Link
+            href={"/contact"}
+            className={`${pathname === "/contact" ? "text-gray-300" : "text-gray-500"} li_class`}
+          >
             Contact
-          </a>
+          </Link>
         </li>
         <li>
-          <a href={"/about"} className={li_class}>
+          <Link
+            href={"/about"}
+            className={`${pathname === "/about" ? "text-gray-300" : "text-gray-500"} li_class`}
+          >
             Contact
-          </a>
+          </Link>
         </li>
       </ul>
       <div>
-        <a
+        <Link
           href={"/"}
           className="bg-blue-600 rounded-2xl px-5 py-2 hover:bg-blue-500 duration-300 flex gap-2 items-center"
         >
           Login
-          {/* <User /> */}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            className="lucide lucide-user preview-icon"
-          >
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-        </a>
+          <UserIcon className="w-6 h-6" />
+        </Link>
       </div>
     </nav>
   );
