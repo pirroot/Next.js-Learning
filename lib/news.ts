@@ -1,3 +1,4 @@
+import prisma from "@/lib/prisma";
 import { cacheLife } from "next/cache";
 
 export async function getLatestNews() {
@@ -6,10 +7,7 @@ export async function getLatestNews() {
   cacheLife("minutes");
 
   return prisma.news.findMany({
-    where: {
-      published: true,
-    },
-    orderBy: { published: "desc" },
+    orderBy: { createdAt: "desc" },
     take: 10,
   });
 }
