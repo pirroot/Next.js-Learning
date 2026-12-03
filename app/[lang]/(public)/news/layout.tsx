@@ -6,20 +6,14 @@ export default function NewsLayout({
   modal: React.ReactNode;
 }) {
   return (
-    <>
-      {/* <aside>
-        <h2>News</h2>
-        <ul>
-          <li>News 1</li>
-          <li>News 2</li>
-          <li>News 3</li>
-        </ul>
-      </aside> */}
-      <section>
-        <h2>News</h2>
+    <div className="flex min-h-screen w-full flex-col">
+      <header className="mb-6">
+        <h2 className="text-2xl font-bold text-foreground">News</h2>
+      </header>
+      <section className="flex-1 w-full space-y-6">
         {children}
         {modal}
       </section>
-    </>
+    </div>
   );
 }

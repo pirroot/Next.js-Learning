@@ -14,21 +14,24 @@ export function generateStaticParams() {
 
 export default async function LocaleLayout({ children, params }: Props) {
   const { lang } = await params;
-
   const isPersian = lang === "fa";
 
   return (
     <html
-      lang="{lang}"
+      lang={lang}
       dir={isPersian ? "rtl" : "ltr"}
-      className="h-full antialiased container mx-auto"
+      className="h-full antialiased"
     >
-      <body className="min-h-full flex flex-col">
-        <Suspense fallback={<p>loading ...</p>}>
+      <body className="min-h-full flex flex-col bg-background text-foreground">
+        <Suspense fallback={<div className="h-16 animate-pulse bg-muted" />}>
           <Header />
         </Suspense>
-        <main>{children}</main>
-        <Footer />
+        <main className="flex-1 w-full container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {children}
+        </main>
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
       </body>
     </html>
   );

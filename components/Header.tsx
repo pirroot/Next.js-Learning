@@ -1,10 +1,9 @@
 "use client";
 
-import { UserIcon } from "lucide-react";
+import { UserIcon, Menu } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-
-const li_class = "font-bold text-xl hover:text-gray-300";
+import { useState } from "react";
 
 const links = [
   { href: "news", label: "News" },
@@ -18,34 +17,95 @@ const links = [
 export default function Header() {
   const pathname = usePathname();
   const { lang } = useParams<{ lang: string }>();
+  const [open, setOpen] = useState(false);
 
   return (
-    <nav className="flex justify-between items-center p-5">
-      <ul className="flex items-center gap-5">
-        {links.map(({ href, label }) => {
-          const full = `/${lang}/${href}`;
-          const active = pathname === full || pathname.startsWith(full + "/");
-          return (
-            <li key={href}>
+    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
+      <nav className="container mx-auto flex items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <Link
+          href={`/${lang}`}
+          className="text-lg font-bold tracking-tight text-foreground"
+        >
+          Logo
+        </Link>
+
+        <ul className="hidden items-center gap-1 lg:flex">
+          {links.map(({ href, label }) => {
+            const full = `/${lang}/${href}`;
+            const active =
+              pathname === full || pathname.startsWith(full + "/");
+            return (
+              <li key={href}>
+                <Link
+                  href={full}
+                  className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/${lang}/login`}
+            className="hidden items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 sm:flex"
+          >
+            <UserIcon className="h-4 w-4" />
+            Login
+          </Link>
+
+          <button
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Toggle menu"
+            className="rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground lg:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
+      </nav>
+
+      {open && (
+        <div className="border-t border-border lg:hidden">
+          <ul className="container mx-auto flex flex-col gap-1 px-4 py-3 sm:px-6">
+            {links.map(({ href, label }) => {
+              const full = `/${lang}/${href}`;
+              const active =
+                pathname === full || pathname.startsWith(full + "/");
+              return (
+                <li key={href}>
+                  <Link
+                    href={full}
+                    onClick={() => setOpen(false)}
+                    className={`block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      active
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+            <li className="pt-1 sm:hidden">
               <Link
-                href={full}
-                className={`${active ? "text-gray-300" : "text-gray-500"} ${li_class}`}
+                href={`/${lang}/login`}
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
               >
-                {label}
+                <UserIcon className="h-4 w-4" />
+                Login
               </Link>
             </li>
-          );
-        })}
-      </ul>
-      <div>
-        <Link
-          href={`/${lang}/login`}
-          className="bg-blue-600 rounded-2xl px-5 py-2 hover:bg-blue-500 duration-300 flex gap-2 items-center"
-        >
-          Login
-          <UserIcon className="w-6 h-6" />
-        </Link>
-      </div>
-    </nav>
+          </ul>
+        </div>
+      )}
+    </header>
   );
 }
