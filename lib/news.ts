@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 
 const getLatestNews = async () => {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   cacheTag("news");
 
   return prisma.news.findMany({
@@ -12,17 +12,17 @@ const getLatestNews = async () => {
   });
 };
 
-const getOneNews = async (id: number) => {
+const getOneNews = async (id: string) => {
   "use cache";
   cacheLife("minutes");
-  cacheTag("news", `news-${id}`);
+  cacheTag(`news-${id}`);
 
   return prisma.news.findFirst({
     where: { id },
   });
 };
 
-const deleteNews = async (id: number) => {
+const deleteNews = async (id: string) => {
   const item = await prisma.news.delete({
     where: { id },
   });

@@ -2,7 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { createNewsSchema } from "@/lib/validations/news";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 export type NewsFormState = {
@@ -30,8 +30,13 @@ export async function createNewsAction(
   }
 
   await prisma.news.create({
-    data: result.data,
+    data: {
+      title: result.data.title,
+      content: result.data.content,
+    },
   });
+
+  updateTag("news");
 
   revalidatePath("/news");
   redirect("/news");

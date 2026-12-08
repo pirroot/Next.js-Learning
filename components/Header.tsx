@@ -1,6 +1,7 @@
 "use client";
 
-import { UserIcon, Menu } from "lucide-react";
+import { auth } from "@/auth";
+import { Menu, UserIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useState } from "react";
@@ -18,6 +19,7 @@ export default function Header() {
   const pathname = usePathname();
   const { lang } = useParams<{ lang: string }>();
   const [open, setOpen] = useState(false);
+  const user = auth();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
@@ -32,8 +34,7 @@ export default function Header() {
         <ul className="hidden items-center gap-1 lg:flex">
           {links.map(({ href, label }) => {
             const full = `/${lang}/${href}`;
-            const active =
-              pathname === full || pathname.startsWith(full + "/");
+            const active = pathname === full || pathname.startsWith(full + "/");
             return (
               <li key={href}>
                 <Link
@@ -94,14 +95,25 @@ export default function Header() {
               );
             })}
             <li className="pt-1 sm:hidden">
-              <Link
-                href={`/${lang}/login`}
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-              >
-                <UserIcon className="h-4 w-4" />
-                Login
-              </Link>
+              {user?.user ? (
+                <Link
+                  href={`/${lang}/dashboard`}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                >
+                  <UserIcon className="h-4 w-4" />
+                  {user.name}
+                </Link>
+              ) : (
+                <Link
+                  href={`/${lang}/login`}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                >
+                  <UserIcon className="h-4 w-4" />
+                  Login
+                </Link>
+              )}
             </li>
           </ul>
         </div>

@@ -1,20 +1,30 @@
-import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { NextResponse } from "next/server";
 
-const locales = ["fa", "en"];
-const defaultLocale = "en";
+export default auth((request) => {
+  const isLoggedIn = !!request.auth;
 
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const isDashboard = request.nextUrl.pathname.startsWith("/dashboard");
 
-  const hasLocale = locales.some(
-    (l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`),
-  );
-  if (hasLocale) return;
+  const isLogin = request.nextUrl.pathname === "/login";
 
-  request.nextUrl.pathname = `/${defaultLocale}${pathname}`;
-  return NextResponse.redirect(request.nextUrl);
-}
+  // کاربر مهمان نباید وارد داشبورد شود
+  if (isDashboard && !isLoggedIn) {
+    const loginUrl = new URL("/login", request.nextUrl);
+
+    loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
+
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // کاربر واردشده نیازی به صفحه Login ندارد
+  if (isLogin && isLoggedIn) {
+    return NextResponse.redirect(new URL("/dashboard", request.nextUrl));
+  }
+
+  return NextResponse.next();
+});
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: ["/dashboard/:path*", "admin/:path*", "/login"],
 };

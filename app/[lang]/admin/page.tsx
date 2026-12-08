@@ -1,7 +1,7 @@
-export default function Dashboard() {
-  return (
-    <main className="w-full">
-      <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-    </main>
-  );
+import { requireRole } from "@/lib/auth/permissions";
+
+export default async function Dashboard() {
+  const user = await requireRole(["ADMIN"]);
+
+  return <h1>Welcome Admin: {user.name}</h1>;
 }

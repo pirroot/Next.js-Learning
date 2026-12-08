@@ -1,22 +1,11 @@
+import { getOneNews } from "@/lib/news";
+import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-const list = [
-  {
-    slug: "news-1",
-    title: "خبر شماره یک",
-    content: "محتوای خبر شماره یک",
-  },
-  {
-    slug: "news-2",
-    title: "خبر شماره دو",
-    content: "محتوای خبر شماره دو",
-  },
-];
-
 type Props = {
   params: Promise<{
-    slug: string;
+    id: string;
   }>;
 };
 
@@ -39,14 +28,53 @@ export default function NewsDetailPage({ params }: Props) {
   );
 }
 
-async function NewsContent({ params }: Props) {
-  const { slug } = await params;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
 
-  const article = list.find((item) => item.slug === slug);
+  const news = await getOneNews(id);
+
+  if (!news) {
+    return { title: "News Not Found" };
+  }
+
+  return {
+    title: news.title,
+    description: news.content.slice(0, 160),
+
+    openGraph: {
+      title: news.title,
+      description: news.content.slice(0, 160),
+      type: "article",
+    },
+  };
+}
+
+async function NewsContent({ params }: Props) {
+  const { id } = await params;
+
+  const article = await getOneNews(id);
 
   if (!article) {
     notFound();
   }
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.title,
+    datePublished: article.createdAt.toISOString(),
+    publisher: {
+      "@type": "Organization",
+      name: "NovaNews",
+    },
+  };
+
+  <script
+    type="application/ld+json"
+    dangerouslySetInnerHTML={{
+      __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+    }}
+  />;
 
   return (
     <article className="mx-auto flex max-w-2xl flex-col gap-5 py-6">
